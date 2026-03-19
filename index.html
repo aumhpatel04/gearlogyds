@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GearLog">
+<meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.svg">
+<title>GearLog</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&display=swap');
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--b:rgba(255,255,255,0.08);--b2:rgba(255,255,255,0.16);--tx:#e6edf3;--tx2:#8b949e;--tx3:#484f58;--gr:#3fb950;--bl:#1f6feb;--rd:#f85149;--am:#e3b341;--r:10px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:'Barlow Condensed',sans-serif;overflow:hidden;}
+#app{display:flex;flex-direction:column;height:100dvh;overflow:hidden;}
+#bar{background:var(--bg2);border-bottom:1px solid var(--b);padding:calc(var(--st) + 14px) 14px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.logo{font-size:22px;font-weight:700;color:var(--tx);letter-spacing:.05em;}
+.logo span{color:var(--gr);}
+.topbtns{display:flex;gap:6px;}
+.tbtn{font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.06em;padding:6px 12px;border-radius:7px;cursor:pointer;border:1px solid;}
+#screen{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 84px;scrollbar-width:none;}
+#screen::-webkit-scrollbar{display:none;}
+#nav{background:var(--bg2);border-top:1px solid var(--b);padding:0 0 var(--sb);display:flex;flex-shrink:0;}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px 10px;gap:3px;background:none;border:none;cursor:pointer;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.07em;color:var(--tx3);}
+.nb svg{width:20px;height:20px;}.nb.on{color:var(--gr);}
+.fab{position:fixed;bottom:calc(var(--sb) + 68px);right:18px;width:50px;height:50px;border-radius:50%;background:var(--gr);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:50;box-shadow:0 4px 20px rgba(63,185,80,.5);}
+.fab:active{transform:scale(.94);}
+/* cards */
+.card{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);margin-bottom:8px;overflow:hidden;}
+.ch{display:flex;align-items:center;padding:11px 12px;gap:10px;cursor:pointer;}
+.ci{width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.cw{background:rgba(248,81,73,.15);}.cg{background:rgba(63,185,80,.15);}.cf{background:rgba(210,153,34,.15);}.cb{background:rgba(31,111,235,.15);}
+.ci2{flex:1;min-width:0;}
+.cn{font-size:15px;font-weight:700;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cs{font-size:11px;color:var(--tx2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.av{width:38px;height:38px;border-radius:50%;background:rgba(31,111,235,.2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--bl);flex-shrink:0;}
+.cf2{padding:7px 12px;border-top:1px solid var(--b);display:flex;justify-content:space-between;align-items:center;}
+.badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;}
+.bi{background:rgba(63,185,80,.15);color:var(--gr);}.bm{background:rgba(248,81,73,.15);color:var(--rd);}.bd{background:rgba(227,179,65,.15);color:var(--am);}.br{background:rgba(139,148,158,.15);color:var(--tx2);}
+.sc{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:12px;}
+.sl{font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--tx2);margin-bottom:4px;}.sv{font-size:26px;font-weight:700;}
+.lbl{font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--tx2);margin-bottom:8px;}
+.sb{position:relative;margin-bottom:12px;}
+.sb input{width:100%;background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);color:var(--tx);font-family:inherit;font-size:14px;padding:9px 12px 9px 34px;outline:none;text-transform:uppercase;}
+.sb input::placeholder{color:var(--tx3);}.si{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--tx3);}
+/* sheets */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:100;display:none;align-items:flex-end;}
+.ov.on{display:flex;}
+.sh{background:var(--bg2);border-top:1px solid var(--b2);border-radius:16px 16px 0 0;width:100%;max-height:92dvh;overflow-y:auto;padding-bottom:calc(var(--sb) + 20px);}
+.dh{width:34px;height:4px;background:var(--b2);border-radius:2px;margin:10px auto 14px;}
+.st{font-size:18px;font-weight:700;letter-spacing:.06em;padding:0 18px 14px;border-bottom:1px solid var(--b);}
+.sb2{padding:14px 18px;display:flex;flex-direction:column;gap:10px;}
+.btn{padding:13px;border-radius:10px;font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.07em;border:none;cursor:pointer;text-align:center;}
+.btn:active{opacity:.8;}
+.bg{background:var(--gr);color:#0d1117;}.bgr{background:var(--bg3);color:var(--tx2);border:1px solid var(--b);}.bbl{background:rgba(31,111,235,.2);color:var(--bl);border:1px solid rgba(31,111,235,.3);}.brd{background:rgba(248,81,73,.15);color:var(--rd);border:1px solid rgba(248,81,73,.3);}
+.inb{background:rgba(31,111,235,.08);border:1px solid rgba(31,111,235,.2);border-radius:10px;padding:12px;font-size:12px;font-weight:600;color:var(--tx2);line-height:1.6;}
+.amb{background:rgba(227,179,65,.08);border:1px solid rgba(227,179,65,.2);border-radius:10px;padding:12px;font-size:12px;font-weight:600;color:var(--tx2);line-height:1.6;}
+.dangerbox{background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.25);border-radius:10px;padding:14px;}
+.fi{width:100%;background:var(--bg3);border:1px solid var(--b);border-radius:8px;color:var(--tx);font-family:inherit;font-size:15px;padding:10px 12px;outline:none;text-transform:uppercase;}
+.fi:focus{border-color:var(--b2);}
+.fg label{display:block;font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--tx2);margin-bottom:5px;}
+.fg select,.fg input{width:100%;background:var(--bg3);border:1px solid var(--b);border-radius:8px;color:var(--tx);font-family:inherit;font-size:15px;padding:10px 12px;outline:none;appearance:none;text-transform:uppercase;}
+.fg select:focus,.fg input:focus{border-color:var(--b2);}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.em{color:var(--rd);font-size:12px;font-weight:600;display:none;margin-top:4px;}
+.bbtn{background:var(--bg2);border:1px solid var(--b);border-radius:7px;color:var(--tx2);font-family:inherit;font-size:12px;font-weight:700;padding:5px 12px;cursor:pointer;}
+.bbag{background:rgba(139,148,158,.08);border:1px solid rgba(139,148,158,.2);border-radius:10px;padding:12px;}
+.bbag label{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;font-weight:600;color:var(--tx);}
+.bbag input[type=checkbox]{width:18px;height:18px;accent-color:var(--gr);cursor:pointer;flex-shrink:0;}
+.toast{position:fixed;bottom:calc(var(--sb) + 84px);left:50%;transform:translateX(-50%) translateY(10px);background:var(--bg3);border:1px solid var(--b2);border-radius:8px;padding:10px 20px;font-size:13px;font-weight:700;letter-spacing:.05em;z-index:200;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+.empty{text-align:center;padding:60px 20px;}
+.empty-icon{font-size:44px;margin-bottom:10px;}
+.empty-title{font-size:17px;font-weight:700;color:var(--tx2);margin-bottom:4px;}
+.empty-sub{font-size:12px;color:var(--tx3);}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar">
+    <div class="logo">GEAR<span>LOG</span></div>
+    <div class="topbtns">
+      <button class="tbtn" id="btnSync" style="background:rgba(31,111,235,.15);border-color:rgba(31,111,235,.3);color:var(--bl);">📱 MY QR</button>
+      <button class="tbtn" id="btnDelAll" style="background:rgba(248,81,73,.12);border-color:rgba(248,81,73,.3);color:var(--rd);">DEL ALL</button>
+    </div>
+  </div>
+  <button id="btnAddToMasterBar" style="width:100%;padding:12px 14px;background:rgba(63,185,80,.13);border:none;border-top:none;border-bottom:2px solid rgba(63,185,80,.25);color:var(--gr);font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:.08em;cursor:pointer;text-align:center;flex-shrink:0;display:block;">➕ ADD MY DATA TO MASTER LIST</button>
+  <div id="screen"></div>
+  <div id="nav">
+    <button class="nb on" id="nSoldiers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>SOLDIERS
+    </button>
+    <button class="nb" id="nReport">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>REPORT
+    </button>
+    <button class="nb" id="nMaster" style="color:var(--am);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>MASTER
+    </button>
+  </div>
+</div>
+
+<button class="fab" id="btnAdd">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0d1117" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<div class="toast" id="toast"></div>
+
+<!-- DELETE ALL -->
+<div class="ov" id="ovDelAll">
+  <div class="sh"><div class="dh"></div><div class="st" style="color:var(--rd);">DELETE ALL RECORDS</div>
+    <div class="sb2">
+      <div class="dangerbox"><div style="font-size:14px;font-weight:700;color:var(--rd);margin-bottom:6px;">⚠ THIS CANNOT BE UNDONE</div><div style="font-size:12px;color:var(--tx2);line-height:1.6;">ALL EQUIPMENT RECORDS WILL BE PERMANENTLY ERASED FROM THIS DEVICE.</div></div>
+      <div style="display:flex;gap:8px;"><button class="btn bgr" id="btnDelCancel" style="flex:1;">CANCEL</button><button class="btn brd" id="btnDelConfirm" style="flex:1;">YES, DELETE ALL</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD FORM -->
+<div class="ov" id="ovAdd">
+  <div class="sh"><div class="dh"></div><div class="st">ISSUE EQUIPMENT</div>
+    <div class="sb2">
+      <div class="fr2">
+        <div class="fg"><label>RANK</label>
+          <select id="fRank">
+            <option value="">— SELECT —</option>
+            <optgroup label="ENLISTED"><option>PVT</option><option>PV2</option><option>PFC</option><option>SPC</option><option>CPL</option><option>SGT</option><option>SSG</option><option>SFC</option><option>MSG</option><option>1SG</option><option>SGM</option><option>CSM</option></optgroup>
+            <optgroup label="WARRANT OFFICER"><option>WO1</option><option>CW2</option><option>CW3</option><option>CW4</option><option>CW5</option></optgroup>
+            <optgroup label="OFFICER"><option>2LT</option><option>1LT</option><option>CPT</option><option>MAJ</option><option>LTC</option><option>COL</option><option>BG</option><option>MG</option><option>LTG</option><option>GEN</option></optgroup>
+          </select>
+        </div>
+        <div class="fg"><label>SOLDIER NAME</label><input id="fName" placeholder="LAST NAME" autocomplete="off"></div>
+      </div>
+      <div class="em" id="fErr">SOLDIER NAME AND ITEM ARE REQUIRED.</div>
+      <div class="fg"><label>CATEGORY</label>
+        <select id="fCat">
+          <option value="Weapon">WEAPON</option><option value="Optics">OPTICS</option>
+          <option value="NVG">NVG / NIGHT VISION</option><option value="Gas mask">GAS MASK</option>
+          <option value="First aid">FIRST AID</option><option value="Other">OTHER</option>
+        </select>
+      </div>
+      <!-- WEAPON -->
+      <div class="fg" id="grpWeapon"><label>WEAPON TYPE</label>
+        <select id="fWeapon">
+          <option value="">— SELECT WEAPON —</option>
+          <optgroup label="RIFLES / CARBINES"><option>M4A1 CARBINE</option><option>M16A4 RIFLE</option><option>M14 EBR</option><option>M27 IAR</option></optgroup>
+          <optgroup label="PISTOLS"><option>M17 PISTOL</option><option>M18 PISTOL</option><option>M9A1 PISTOL</option></optgroup>
+          <optgroup label="MACHINE GUNS"><option>M249 SAW</option><option>M240B MACHINE GUN</option><option>M240L MACHINE GUN</option><option>MK48 MOD 1</option></optgroup>
+          <optgroup label="SNIPER / PRECISION"><option>M110 SNIPER RIFLE</option><option>M107 .50 CAL SNIPER</option><option>M2010 ESR</option></optgroup>
+          <optgroup label="CREW SERVED"><option>M2 .50 CAL HMG</option><option>MK19 GRENADE LAUNCHER</option><option>M224 MORTAR (60MM)</option><option>M252 MORTAR (81MM)</option><option>M120 MORTAR (120MM)</option><option>M3 MAAWS (CARL GUSTAV)</option><option>AT4 ROCKET LAUNCHER</option><option>JAVELIN MISSILE SYSTEM</option></optgroup>
+          <optgroup label="GRENADE LAUNCHERS"><option>M203 GRENADE LAUNCHER</option><option>M320 GRENADE LAUNCHER</option></optgroup>
+          <optgroup label="SHOTGUNS"><option>M26 MASS SHOTGUN</option><option>M1014 COMBAT SHOTGUN</option></optgroup>
+          <optgroup label="OTHER"><option>OTHER (SEE NOTES)</option></optgroup>
+        </select>
+      </div>
+      <!-- BARREL BAG -->
+      <div class="bbag" id="grpBarrel" style="display:none;">
+        <label><input type="checkbox" id="fBarrel"> 🎒 BARREL BAG ISSUED WITH THIS WEAPON</label>
+        <div id="grpBarrelSn" style="display:none;margin-top:10px;"><div class="fg" style="margin:0;"><label>BARREL BAG SERIAL / ID</label><input id="fBarrelSn" placeholder="E.G. BB-0553" autocomplete="off"></div></div>
+      </div>
+      <!-- OPTICS standalone -->
+      <div class="fg" id="grpOptics" style="display:none;"><label>OPTICS TYPE</label>
+        <select id="fOptics"><option value="">— SELECT —</option><option>ACOG (TA31)</option><option>AIMPOINT M68 CCO</option><option>IRON SIGHTS ONLY</option><option>EOTECH 553</option><option>EOTECH XPS3</option><option>AIMPOINT COMPM5</option><option>ELCAN SPECTERDR</option><option>LPVO 1-6X</option><option>AN/PEQ-15 LASER</option><option>AN/PEQ-16 LASER</option><option>OTHER</option></select>
+      </div>
+      <!-- NVG -->
+      <div class="fg" id="grpNvg" style="display:none;"><label>NVG TYPE</label>
+        <select id="fNvg"><option value="">— SELECT —</option><option>PVS-14 (MONOCULAR)</option><option>PVS-31A (BINOCULAR)</option><option>AN/PVS-7 (BINOCULAR)</option><option>PVS-22 (UNIVERSAL)</option><option>GPNVG-18 (PANORAMIC)</option><option>AN/PSQ-20 ENVG</option><option>OTHER</option></select>
+      </div>
+      <!-- GAS MASK -->
+      <div class="fg" id="grpGas" style="display:none;"><label>GAS MASK TYPE</label>
+        <select id="fGas"><option value="">— SELECT —</option><option>M50 JOINT SERVICE</option><option>M53A1</option><option>M45 LAND WARRIOR</option><option>M40 FIELD MASK</option><option>AVON FM12</option><option>3M SCOTT M98</option><option>OTHER</option></select>
+      </div>
+      <!-- FIRST AID -->
+      <div class="fg" id="grpFirstaid" style="display:none;"><label>FIRST AID ITEM</label>
+        <select id="fFirstaid"><option value="">— SELECT —</option><option>IFAK POUCH (GEN II)</option><option>IFAK POUCH (GEN III)</option><option>COMBAT TOURNIQUET (CAT)</option><option>SOFTT-W TOURNIQUET</option><option>HEMOSTATIC GAUZE (QUIKCLOT)</option><option>CHEST SEAL (HALO)</option><option>NASOPHARYNGEAL AIRWAY</option><option>PRESSURE BANDAGE (ACE)</option><option>MEDIC BAG (M5)</option><option>OTHER</option></select>
+      </div>
+      <!-- OTHER -->
+      <div class="fg" id="grpOther" style="display:none;"><label>ITEM NAME</label><input id="fOther" placeholder="ENTER ITEM NAME" autocomplete="off"></div>
+      <!-- SERIAL + DATE -->
+      <div class="fr2">
+        <div class="fg"><label>SERIAL / ID NO.</label><input id="fSerial" placeholder="E.G. M4-00421" autocomplete="off"></div>
+        <div class="fg"><label>DATE ISSUED</label><input type="date" id="fDate"></div>
+      </div>
+      <!-- OPTICS ON WEAPON -->
+      <div id="grpWpnOptics" style="background:rgba(31,111,235,.07);border:1px solid rgba(31,111,235,.2);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--bl);">🔭 OPTICS ATTACHED (OPTIONAL)</div>
+        <div class="fg" style="margin:0;"><label>OPTICS TYPE</label>
+          <select id="fWpnOptics"><option value="">— NONE —</option><option>ACOG (TA31)</option><option>AIMPOINT M68 CCO</option><option>IRON SIGHTS ONLY</option><option>EOTECH 553</option><option>EOTECH XPS3</option><option>AIMPOINT COMPM5</option><option>ELCAN SPECTERDR</option><option>LPVO 1-6X</option><option>PVS-14 NVG</option><option>PVS-22 NVG</option><option>AN/PEQ-15 LASER</option><option>AN/PEQ-16 LASER</option></select>
+        </div>
+      </div>
+      <div class="fg"><label>NOTES (OPTIONAL)</label><input id="fNotes" placeholder="ANY REMARKS..." autocomplete="off"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn bgr" id="btnAddCancel" style="flex:1;">CANCEL</button>
+        <button class="btn bg" id="btnAddSave" style="flex:1;">SAVE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QR CODE SHEET (soldier) -->
+<div class="ov" id="ovSync">
+  <div class="sh"><div class="dh"></div><div class="st">📱 MY QR CODE</div>
+    <div class="sb2">
+      <div class="inb">SHOW THIS QR CODE TO YOUR COMMANDER. THEY SCAN IT WITH THEIR PHONE'S NATIVE CAMERA APP — NO APP NEEDED, JUST POINT AND SCAN.</div>
+      <div id="qrBox" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0;">
+        <div id="qrCanvas" style="background:#fff;padding:10px;border-radius:12px;display:inline-block;"></div>
+        <div id="qrNote" style="font-size:11px;color:var(--tx2);text-align:center;letter-spacing:.04em;line-height:1.5;"></div>
+      </div>
+      <button class="btn bgr" id="btnSyncCancel">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<!-- MASTER PW -->
+<div class="ov" id="ovPw">
+  <div class="sh" style="max-height:92dvh;"><div class="dh"></div>
+    <div class="st" style="color:var(--am);">🔒 MASTER LIST</div>
+    <div class="sb2">
+      <div class="amb">COMMANDER ACCESS ONLY. ENTER PASSWORD TO VIEW MASTER EQUIPMENT LIST.</div>
+      <div>
+        <div style="font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--tx2);margin-bottom:5px;">PASSWORD</div>
+        <input class="fi" type="password" id="pwIn" placeholder="ENTER PASSWORD" style="letter-spacing:.2em;">
+        <div class="em" id="pwErr">INCORRECT PASSWORD. TRY AGAIN.</div>
+      </div>
+      <button class="btn bg" id="btnUnlock">UNLOCK</button>
+      <button class="btn bgr" id="btnPwCancel">CANCEL</button>
+      <div style="border-top:1px solid var(--b);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--tx2);">CHANGE MASTER PASSWORD</div>
+        <div>
+          <div style="font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--tx2);margin-bottom:5px;">ADMIN CODE</div>
+          <input class="fi" type="password" id="adminIn" placeholder="ENTER ADMIN CODE" style="letter-spacing:.2em;">
+        </div>
+        <div id="adminSec" style="display:none;flex-direction:column;gap:8px;">
+          <input class="fi" type="password" id="newPw" placeholder="NEW PASSWORD">
+          <input class="fi" type="password" id="confPw" placeholder="CONFIRM PASSWORD">
+        </div>
+        <div class="em" id="adminErr"></div>
+        <button class="btn bgr" id="btnVerify">VERIFY CODE</button>
+        <button class="btn bgr" id="btnSavePw" style="display:none;">SAVE NEW PASSWORD</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MASTER LIST -->
+<div class="ov" id="ovMaster">
+  <div class="sh" style="max-height:95dvh;"><div class="dh"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0 18px 14px;border-bottom:1px solid var(--b);">
+      <div style="font-size:18px;font-weight:700;color:var(--am);">🔒 MASTER LIST</div>
+      <div style="display:flex;gap:8px;">
+        <button class="bbtn" id="btnNotifSettings" style="color:var(--am);">🔔</button>
+        <button class="bbtn" id="btnMasterClose">CLOSE</button>
+      </div>
+    </div>
+    <div style="padding:12px 16px;display:flex;gap:8px;flex-direction:column;">
+      <button class="btn bg" id="btnAddMyData" style="width:100%;padding:10px;font-size:14px;">➕ ADD MY DATA TO MASTER</button>
+      <button class="btn bg" id="btnShareMaster" style="width:100%;padding:10px;font-size:14px;background:rgba(31,111,235,.8);">📤 SHARE MASTER QR (SEND UP CHAIN)</button>
+      <button class="btn bgr" id="btnClear" style="width:100%;padding:10px;font-size:13px;">CLEAR IMPORTED DATA</button>
+    </div>
+    <div id="masterContent" style="padding:0 16px 20px;"></div>
+  </div>
+</div>
+
+
+
+<!-- CLEAR MASTER CONFIRM -->
+<div class="ov" id="ovClearMaster">
+  <div class="sh"><div class="dh"></div><div class="st" style="color:var(--rd);">CLEAR MASTER LIST</div>
+    <div class="sb2">
+      <div class="dangerbox">
+        <div style="font-size:14px;font-weight:700;color:var(--rd);margin-bottom:6px;">⚠ ARE YOU SURE?</div>
+        <div style="font-size:12px;color:var(--tx2);line-height:1.6;">ALL IMPORTED SQUAD AND PLATOON DATA WILL BE PERMANENTLY REMOVED FROM THIS MASTER LIST. THIS CANNOT BE UNDONE.</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn bgr" id="btnClearMasterCancel" style="flex:1;">CANCEL</button>
+        <button class="btn brd" id="btnClearMasterConfirm" style="flex:1;">YES, CLEAR ALL</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MASTER QR SHEET (PSG → Commander) -->
+<div class="ov" id="ovMasterQR">
+  <div class="sh"><div class="dh"></div>
+    <div class="st" style="color:var(--am);">📤 MASTER QR CODE</div>
+    <div class="sb2">
+      <div class="amb">THIS QR CODE CONTAINS ALL SCANNED SQUAD DATA. YOUR COMMANDER SCANS IT WITH THEIR NATIVE CAMERA APP TO IMPORT EVERYTHING AT ONCE.</div>
+      <div id="masterQRBox" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0;">
+        <div id="masterQRCanvas" style="background:#fff;padding:10px;border-radius:12px;display:inline-block;"></div>
+        <div id="masterQRNote" style="font-size:11px;color:var(--tx2);text-align:center;letter-spacing:.04em;line-height:1.6;"></div>
+      </div>
+      <button class="btn bgr" id="btnMasterQRClose">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION SETTINGS -->
+<div class="ov" id="ovNotif">
+  <div class="sh"><div class="dh"></div>
+    <div class="st">🔔 NOTIFICATIONS</div>
+    <div class="sb2">
+      <div class="inb">NOTIFICATIONS REMIND YOUR SOLDIERS TO CHECK THEIR EQUIPMENT AND SYNC DATA DAILY. WORKS OFFLINE — NO INTERNET NEEDED.</div>
+
+      <div style="background:var(--bg3);border:1px solid var(--b);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:14px;font-weight:700;letter-spacing:.04em;">DAILY EQUIPMENT CHECK</div>
+            <div style="font-size:11px;color:var(--tx2);margin-top:2px;">REMINDS TO CHECK & UPDATE EQUIPMENT</div>
+          </div>
+          <label style="position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0;">
+            <input type="checkbox" id="toggleCheck" style="opacity:0;width:0;height:0;">
+            <span id="sliderCheck" style="position:absolute;cursor:pointer;inset:0;background:var(--tx3);border-radius:24px;transition:.3s;"></span>
+          </label>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--tx2);flex-shrink:0;">TIME</div>
+          <input type="time" id="checkTime" value="06:00" style="background:var(--bg2);border:1px solid var(--b);border-radius:8px;color:var(--tx);font-family:inherit;font-size:14px;padding:7px 10px;outline:none;flex:1;">
+        </div>
+      </div>
+
+      <div style="background:var(--bg3);border:1px solid var(--b);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:14px;font-weight:700;letter-spacing:.04em;">MASTER LIST SYNC REMINDER</div>
+            <div style="font-size:11px;color:var(--tx2);margin-top:2px;">REMINDS IF DATA NOT ADDED TO MASTER YET</div>
+          </div>
+          <label style="position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0;">
+            <input type="checkbox" id="toggleSync" style="opacity:0;width:0;height:0;">
+            <span id="sliderSync" style="position:absolute;cursor:pointer;inset:0;background:var(--tx3);border-radius:24px;transition:.3s;"></span>
+          </label>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--tx2);flex-shrink:0;">TIME</div>
+          <input type="time" id="syncTime" value="07:00" style="background:var(--bg2);border:1px solid var(--b);border-radius:8px;color:var(--tx);font-family:inherit;font-size:14px;padding:7px 10px;outline:none;flex:1;">
+        </div>
+      </div>
+
+      <div id="notifPermStatus" style="font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--tx2);text-align:center;display:none;"></div>
+      <button class="btn bg" id="btnSaveNotif">SAVE NOTIFICATIONS</button>
+      <button class="btn bgr" id="btnNotifClose">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SK='gearlog_v5', MPK='gearlog_master_pw', MDK='gearlog_master_data', ADMIN_CODE='280307', DEFAULT_PW='YDSAPPER';
+let records=[], nextId=1, view='soldiers', sel=null, rExp=null, mExp=null, srch='', masterImported=false;
+
+const BARREL_WEAPONS=['M249 SAW','M240B MACHINE GUN','M240L MACHINE GUN','MK48 MOD 1','M2 .50 CAL HMG','MK19 GRENADE LAUNCHER','M224 MORTAR (60MM)','M252 MORTAR (81MM)','M120 MORTAR (120MM)','M3 MAAWS (CARL GUSTAV)','AT4 ROCKET LAUNCHER','JAVELIN MISSILE SYSTEM'];
+const CAT_GROUPS={Weapon:['grpWeapon','grpWpnOptics'],Optics:['grpOptics'],NVG:['grpNvg'],'Gas mask':['grpGas'],'First aid':['grpFirstaid'],Other:['grpOther']};
+const ALL_GROUPS=['grpWeapon','grpOptics','grpNvg','grpGas','grpFirstaid','grpOther','grpWpnOptics','grpBarrel'];
+
+function catIcon(c){return{Weapon:'🔫',Optics:'🔭',NVG:'🌙','Gas mask':'😷','First aid':'🩺'}[c]||'📦';}
+function catCls(c){return{Weapon:'cw',Optics:'cb',NVG:'cb','Gas mask':'cg','First aid':'cf'}[c]||'cb';}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function bc(s){return{issued:'bi',missing:'bm',damaged:'bd',returned:'br'}[(s||'').toLowerCase()]||'bi';}
+function show(id){document.getElementById(id).classList.add('on');}
+function hide(id){document.getElementById(id).classList.remove('on');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
+function getMPw(){return localStorage.getItem(MPK)||DEFAULT_PW;}
+function fmtDate(d){if(!d||d==='—')return d||'—';try{return new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}).toUpperCase();}catch(e){return d;}}
+
+function loadData(){
+  try{const d=localStorage.getItem(SK);if(d){const p=JSON.parse(d);records=p.records||[];nextId=p.nextId||1;}}catch(e){}
+}
+function saveData(){try{localStorage.setItem(SK,JSON.stringify({records,nextId}));}catch(e){}}
+
+// ── form ──
+document.getElementById('fCat').onchange=function(){
+  const cat=this.value;
+  ALL_GROUPS.forEach(g=>document.getElementById(g).style.display='none');
+  (CAT_GROUPS[cat]||['grpOther']).forEach(g=>document.getElementById(g).style.display='block');
+  document.getElementById('grpBarrel').style.display='none';
+  document.getElementById('fBarrel').checked=false;
+  document.getElementById('grpBarrelSn').style.display='none';
+  document.getElementById('fErr').style.display='none';
+};
+document.getElementById('fWeapon').onchange=function(){
+  const need=BARREL_WEAPONS.includes(this.value);
+  document.getElementById('grpBarrel').style.display=need?'block':'none';
+  if(!need){document.getElementById('fBarrel').checked=false;document.getElementById('grpBarrelSn').style.display='none';}
+};
+document.getElementById('fBarrel').onchange=function(){
+  document.getElementById('grpBarrelSn').style.display=this.checked?'block':'none';
+};
+
+function getItemName(){
+  const cat=document.getElementById('fCat').value;
+  const map={Weapon:'fWeapon',Optics:'fOptics',NVG:'fNvg','Gas mask':'fGas','First aid':'fFirstaid',Other:'fOther'};
+  const el=document.getElementById(map[cat]||'fOther');
+  return el?el.value.trim():'';
+}
+
+function resetForm(){
+  ['fRank','fCat','fWeapon','fOptics','fNvg','fGas','fFirstaid','fWpnOptics'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['fName','fSerial','fNotes','fOther','fBarrelSn'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('fDate').value='';
+  document.getElementById('fBarrel').checked=false;
+  document.getElementById('grpBarrel').style.display='none';
+  document.getElementById('grpBarrelSn').style.display='none';
+  document.getElementById('fErr').style.display='none';
+  document.getElementById('fCat').value='Weapon';
+  ALL_GROUPS.forEach(g=>document.getElementById(g).style.display='none');
+  document.getElementById('grpWeapon').style.display='block';
+  document.getElementById('grpWpnOptics').style.display='block';
+}
+
+function saveRecord(){
+  const name=document.getElementById('fName').value.trim().toUpperCase();
+  const item=getItemName();
+  if(!name||!item){document.getElementById('fErr').style.display='block';return;}
+  const rank=document.getElementById('fRank').value;
+  const cat=document.getElementById('fCat').value;
+  const rec={
+    id:nextId++, rank, soldier:name, cat, nm:item,
+    sn:document.getElementById('fSerial').value.trim().toUpperCase()||'—',
+    dt:document.getElementById('fDate').value||'',
+    st:'Issued',
+    op:cat==='Weapon'?document.getElementById('fWpnOptics').value:'',
+    barrel:cat==='Weapon'&&document.getElementById('fBarrel').checked,
+    barrelSn:document.getElementById('fBarrelSn').value.trim().toUpperCase()||'',
+    notes:document.getElementById('fNotes').value.trim().toUpperCase(),
+    ic:catIcon(cat), cl:catCls(cat)
+  };
+  records.unshift(rec);
+  saveData();
+  resetForm();
+  hide('ovAdd');
+  toast('EQUIPMENT ISSUED: '+item);
+  go();
+}
+
+// ── QR GENERATION (soldier side) ──
+// Compress data by stripping non-essential fields to fit in one QR
+function compressRecords(recs){
+  return recs.map(r=>({
+    r:r.rank||'',s:r.soldier||'',c:r.cat||'',n:r.nm||'',
+    sn:r.sn||'',d:r.dt||'',st:r.st||'Issued',
+    o:r.op||'',b:r.barrel?1:0,bs:r.barrelSn||''
+  }));
+}
+
+function showQR(){
+  if(!records.length){toast('NO DATA — ADD EQUIPMENT FIRST');return;}
+  show('ovSync');
+  let did=localStorage.getItem('gearlog_device_id');
+  if(!did){did='DEV-'+Math.random().toString(36).slice(2,7).toUpperCase();localStorage.setItem('gearlog_device_id',did);}
+  const siteUrl=location.origin+location.pathname;
+  const payload={v:1,d:did,t:Date.now(),r:compressRecords(records)};
+  const json=JSON.stringify(payload);
+  // Encode as URL so native camera auto-opens the app with data
+  const url=siteUrl+'?gl='+encodeURIComponent(json);
+  const qrBox=document.getElementById('qrCanvas');
+  const note=document.getElementById('qrNote');
+  qrBox.innerHTML='';
+  QRCode.toCanvas(url,{width:260,margin:2,errorCorrectionLevel:'L',color:{dark:'#000000',light:'#ffffff'}},function(err,canvas){
+    if(!err){
+      qrBox.appendChild(canvas);
+      note.innerHTML=did+'<br>'+records.length+' ITEM'+(records.length!==1?'S':'')+' · COMMANDER SCANS WITH NATIVE CAMERA APP';
+    } else {
+      // fallback: encode just the JSON (smaller, no URL overhead)
+      QRCode.toCanvas(json,{width:260,margin:2,errorCorrectionLevel:'L',color:{dark:'#000000',light:'#ffffff'}},function(err2,canvas2){
+        if(!err2)qrBox.appendChild(canvas2);
+        else qrBox.innerHTML='<div style="color:var(--rd);font-size:13px;padding:20px;">TOO MUCH DATA FOR ONE QR.<br>DELETE OLD RECORDS FIRST.</div>';
+      });
+      note.innerHTML=did+'<br>'+records.length+' ITEMS';
+    }
+  });
+}
+
+// ── URL-based import (commander opens QR link) ──
+function checkUrlImport(){
+  try{
+    const params=new URLSearchParams(location.search);
+    const gl=params.get('gl');
+    if(!gl)return;
+    history.replaceState({},'',location.pathname);
+    const payload=JSON.parse(decodeURIComponent(gl));
+    if(!payload.r||!payload.d){return;}
+    const expanded=payload.r.map(r=>({
+      id:nextId++,rank:r.r,soldier:r.s,cat:r.c,nm:r.n,sn:r.sn,dt:r.d,
+      st:r.st||'Issued',op:r.o||'',barrel:r.b===1,barrelSn:r.bs||'',
+      notes:'',ic:catIcon(r.c),cl:catCls(r.c)
+    }));
+    let md=getMasterData();
+    const isUpdate=!!md[payload.d];
+    // MERGE — each device keeps its own slot, never deletes other devices
+    md[payload.d]={deviceId:payload.d,exportedAt:new Date(payload.t).toISOString(),records:expanded};
+    localStorage.setItem(MDK,JSON.stringify(md));
+    const deviceCount=Object.keys(md).length;
+    const msg=isUpdate
+      ? 'UPDATED: '+payload.d+' ('+expanded.length+' ITEMS) · '+deviceCount+' DEVICE'+(deviceCount!==1?'S':'')+' TOTAL'
+      : 'ADDED: '+payload.d+' ('+expanded.length+' ITEMS) · '+deviceCount+' DEVICE'+(deviceCount!==1?'S':'')+' TOTAL';
+    show('ovPw');
+    toast(msg);
+  }catch(e){}
+}
+
+function getMasterData(){try{const d=localStorage.getItem(MDK);return d?JSON.parse(d):{}}catch(e){return {};}}
+
+function addMyDataToMaster(){
+  if(!records.length){toast('NO DATA — ADD EQUIPMENT FIRST');return;}
+  let did=localStorage.getItem('gearlog_device_id');
+  if(!did){did='DEV-'+Math.random().toString(36).slice(2,7).toUpperCase();localStorage.setItem('gearlog_device_id',did);}
+  let md=getMasterData();
+  const isUpdate=!!md[did];
+  md[did]={deviceId:did,exportedAt:new Date().toISOString(),records:[...records]};
+  localStorage.setItem(MDK,JSON.stringify(md));
+  drawMaster();
+  toast((isUpdate?'UPDATED':'ADDED')+': '+did+' ('+records.length+' ITEMS) → MASTER LIST');
+}
+
+function deleteDevice(did){
+  let md=getMasterData();
+  delete md[decodeURIComponent(did)];
+  localStorage.setItem(MDK,JSON.stringify(md));
+  drawMaster();
+  toast('REMOVED: '+decodeURIComponent(did));
+}
+
+function showMasterQR(){
+  const md=getMasterData();
+  const devices=Object.values(md);
+  if(!devices.length){toast('NO DATA TO SHARE — SCAN SQUADS FIRST');return;}
+  // Merge all records from all devices into one compressed payload
+  const allRecs=[];
+  devices.forEach(d=>d.records.forEach(r=>allRecs.push(r)));
+  let mid=localStorage.getItem('gearlog_master_id');
+  if(!mid){mid='PSG-'+Math.random().toString(36).slice(2,6).toUpperCase();localStorage.setItem('gearlog_master_id',mid);}
+  const compressed=allRecs.map(r=>({
+    r:r.rank||'',s:r.soldier||'',c:r.cat||'',n:r.nm||'',
+    sn:r.sn||'',d:r.dt||'',st:r.st||'Issued',
+    o:r.op||'',b:r.barrel?1:0,bs:r.barrelSn||''
+  }));
+  const payload={v:2,d:mid,t:Date.now(),r:compressed,src:devices.length};
+  const json=JSON.stringify(payload);
+  const siteUrl=location.origin+location.pathname;
+  const url=siteUrl+'?gl='+encodeURIComponent(json);
+  hide('ovMaster');
+  show('ovMasterQR');
+  const qrBox=document.getElementById('masterQRCanvas');
+  const note=document.getElementById('masterQRNote');
+  qrBox.innerHTML='';
+  QRCode.toCanvas(url,{width:260,margin:2,errorCorrectionLevel:'L',color:{dark:'#000000',light:'#ffffff'}},function(err,canvas){
+    if(!err){
+      qrBox.appendChild(canvas);
+      note.innerHTML=mid+'<br>'+allRecs.length+' ITEMS FROM '+devices.length+' SQUAD'+(devices.length!==1?'S':'')+' · COMMANDER SCANS WITH NATIVE CAMERA';
+    } else {
+      // Fallback: encode as JSON directly (no URL overhead)
+      QRCode.toCanvas(json,{width:260,margin:2,errorCorrectionLevel:'L',color:{dark:'#000000',light:'#ffffff'}},function(err2,canvas2){
+        if(!err2){qrBox.appendChild(canvas2);}
+        else{qrBox.innerHTML='<div style="color:var(--rd);font-size:13px;padding:20px;text-align:center;">TOO MUCH DATA.<br>TOO MANY SQUADS TO FIT IN ONE QR.<br>CONSIDER SPLITTING INTO TWO SCANS.</div>';}
+      });
+      note.innerHTML=mid+'<br>'+allRecs.length+' ITEMS FROM '+devices.length+' SQUADS';
+    }
+  });
+}
+
+// ── views ──
+function setView(v){
+  view=v;sel=null;rExp=null;srch='';
+  document.getElementById('nSoldiers').classList.toggle('on',v==='soldiers');
+  document.getElementById('nReport').classList.toggle('on',v==='report');
+  document.getElementById('nMaster').classList.remove('on');
+  go();
+}
+function go(){view==='soldiers'?drawSoldiers():drawReport();}
+
+function getSoldierMap(recs){
+  const map={};
+  recs.forEach(r=>{
+    const key=(r.rank?r.rank+' ':'')+r.soldier;
+    if(!map[key])map[key]={name:key,ini:(r.soldier||'??').slice(0,2),items:[]};
+    map[key].items.push(r);
+  });
+  return map;
+}
+
+function drawSoldiers(){
+  const sc=document.getElementById('screen');
+  const map=getSoldierMap(records);
+  const names=Object.keys(map).sort();
+
+  if(sel!==null){
+    const s=map[names[sel]];
+    if(!s){sel=null;drawSoldiers();return;}
+    const iss=s.items.filter(x=>x.st==='Issued').length;
+    const mis=s.items.filter(x=>x.st==='Missing').length;
+    const dam=s.items.filter(x=>x.st==='Damaged').length;
+    let h=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;"><button class="bbtn" id="bBack">← BACK</button><span style="font-size:16px;font-weight:700;">${esc(s.name)}</span></div>`;
+    h+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
+      <div class="sc"><div class="sl">ISSUED</div><div class="sv" style="color:var(--gr);">${iss}</div></div>
+      <div class="sc"><div class="sl">MISSING</div><div class="sv" style="color:var(--rd);">${mis}</div></div>
+      <div class="sc"><div class="sl">DAMAGED</div><div class="sv" style="color:var(--am);">${dam}</div></div></div>`;
+    h+=`<div class="lbl">ALL EQUIPMENT (${s.items.length} ITEM${s.items.length!==1?'S':''})</div>`;
+    s.items.forEach(r=>{
+      h+=`<div class="card"><div class="ch" style="cursor:default;"><div class="ci ${r.cl}">${r.ic}</div>
+        <div class="ci2"><div class="cn">${esc(r.nm)}</div>
+        <div class="cs">${esc(r.cat)} · ${esc(r.sn)}${r.op?' · 🔭 '+esc(r.op):''}${r.barrel?' · 🎒 BARREL BAG':''}</div></div></div>
+        <div class="cf2"><span class="badge ${bc(r.st)}">${r.st.toUpperCase()}</span>
+        <span style="font-size:10px;color:var(--tx3);">${fmtDate(r.dt)}</span></div></div>`;
+    });
+    sc.innerHTML=h;
+    document.getElementById('bBack').onclick=()=>{sel=null;go();};
+    return;
+  }
+
+  if(!names.length){
+    sc.innerHTML='<div class="empty"><div class="empty-icon">👤</div><div class="empty-title">NO SOLDIERS YET</div><div class="empty-sub">TAP + TO ISSUE EQUIPMENT</div></div>';
+    return;
+  }
+  const filt=names.filter(n=>!srch||n.toLowerCase().includes(srch.toLowerCase()));
+  let h=`<div class="sb"><span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><input id="srchIn" placeholder="SEARCH SOLDIER..." value="${esc(srch)}"></div>`;
+  h+=`<div class="lbl">${filt.length} OF ${names.length} SOLDIER${names.length!==1?'S':''}</div>`;
+  filt.forEach(name=>{
+    const idx=names.indexOf(name), s=map[name];
+    const iss=s.items.filter(x=>x.st==='Issued').length;
+    const mis=s.items.filter(x=>x.st==='Missing').length;
+    const dam=s.items.filter(x=>x.st==='Damaged').length;
+    h+=`<div class="card sc-row" data-i="${idx}" style="cursor:pointer;"><div class="ch"><div class="av">${esc(s.ini)}</div>
+      <div class="ci2"><div class="cn">${esc(name)}</div>
+      <div class="cs">${s.items.length} ITEMS · ${iss} ISSUED${mis?` · <span style="color:var(--rd);">${mis} MISSING</span>`:''}${dam?` · <span style="color:var(--am);">${dam} DAMAGED</span>`:''}</div></div>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="color:var(--tx3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg></div></div>`;
+  });
+  sc.innerHTML=h;
+  document.getElementById('srchIn').oninput=function(){srch=this.value;drawSoldiers();};
+  document.querySelectorAll('.sc-row').forEach(el=>el.onclick=function(){sel=parseInt(this.dataset.i);go();});
+}
+
+function drawReport(){
+  const wep=records.filter(r=>r.cat==='Weapon');
+  const opt=records.filter(r=>r.op).map(r=>({nm:r.op}));
+  const gms=records.filter(r=>r.cat==='Gas mask');
+  const fa=records.filter(r=>r.cat==='First aid');
+  const nv=records.filter(r=>r.cat==='NVG');
+  const bb=records.filter(r=>r.barrel);
+  const soldiers=getSoldierMap(records);
+  const secs=[
+    {k:'s',lb:'SOLDIERS',v:Object.keys(soldiers).length,cc:'var(--bl)',items:null},
+    {k:'w',lb:'WEAPONS',v:wep.length,cc:'var(--rd)',items:wep},
+    {k:'o',lb:'OPTICS',v:opt.length,cc:'var(--bl)',items:opt},
+    {k:'n',lb:'NVG',v:nv.length,cc:'var(--tx2)',items:nv},
+    {k:'g',lb:'GAS MASKS',v:gms.length,cc:'var(--gr)',items:gms},
+    {k:'f',lb:'FIRST AID',v:fa.length,cc:'var(--am)',items:fa},
+    {k:'b',lb:'BARREL BAGS',v:bb.length,cc:'var(--tx2)',items:bb},
+  ];
+  if(!records.length){
+    document.getElementById('screen').innerHTML='<div class="empty"><div class="empty-icon">📊</div><div class="empty-title">NO DATA YET</div><div class="empty-sub">TAP + TO ISSUE EQUIPMENT</div></div>';
+    return;
+  }
+  function cnt(arr){const m={};arr.forEach(x=>{m[x.nm]=(m[x.nm]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);}
+  let h='<div class="lbl">OVERVIEW — TAP TO EXPAND</div>';
+  secs.forEach(s=>{
+    const open=rExp===s.k,click=s.items&&s.items.length>0;
+    h+=`<div class="rrow" data-k="${s.k}" style="margin-bottom:8px;${click?'cursor:pointer;':''}">
+      <div style="background:var(--bg2);border:1px solid ${open?'var(--b2)':'var(--b)'};border-radius:${open?'8px 8px 0 0':'var(--r)'};padding:12px 14px;display:flex;align-items:center;justify-content:space-between;">
+        <div><div style="font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--tx2);margin-bottom:3px;">${s.lb}</div>
+        <div style="font-size:26px;font-weight:700;color:${s.cc};">${s.v}</div></div>
+        ${click?`<svg style="color:var(--tx3);transform:rotate(${open?180:0}deg);transition:transform .2s;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>`:''}
+      </div>
+      ${open&&click?`<div style="background:var(--bg2);border:1px solid var(--b2);border-top:none;border-radius:0 0 8px 8px;padding:8px 14px 12px;">${cnt(s.items).map(([n,c])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--b);"><span style="font-size:13px;font-weight:600;color:var(--tx);flex:1;padding-right:8px;">${esc(n)}</span><span style="font-size:15px;font-weight:700;color:var(--tx2);background:var(--bg3);border-radius:5px;padding:1px 10px;">${c}</span></div>`).join('')}</div>`:''}
+    </div>`;
+  });
+  document.getElementById('screen').innerHTML=h;
+  document.querySelectorAll('.rrow').forEach(el=>{
+    el.onclick=function(){const k=this.dataset.k;const sec=secs.find(s=>s.k===k);if(sec&&sec.items&&sec.items.length){rExp=rExp===k?null:k;drawReport();}};
+  });
+}
+
+function drawMaster(){
+  const el=document.getElementById('masterContent');
+  const md=getMasterData();
+  const devices=Object.values(md);
+  if(!devices.length){
+    el.innerHTML='<div class="empty"><div class="empty-icon">📥</div><div class="empty-title">NO DATA IMPORTED</div><div class="empty-sub">IMPORT .GEARLOG FILES FROM SOLDIERS\' DEVICES</div></div>';
+    return;
+  }
+  const allRecs=[];
+  devices.forEach(d=>d.records.forEach(r=>allRecs.push({...r,_dev:d.deviceId})));
+  const wep=allRecs.filter(r=>r.cat==='Weapon');
+  const opt=allRecs.filter(r=>r.op).map(r=>({nm:r.op}));
+  const gms=allRecs.filter(r=>r.cat==='Gas mask');
+  const fa=allRecs.filter(r=>r.cat==='First aid');
+  const nv=allRecs.filter(r=>r.cat==='NVG');
+  const bb=allRecs.filter(r=>r.barrel);
+  const secs=[{k:'mw',lb:'WEAPONS',v:wep.length,cc:'var(--rd)',items:wep},{k:'mo',lb:'OPTICS',v:opt.length,cc:'var(--bl)',items:opt},{k:'mn',lb:'NVG',v:nv.length,cc:'var(--tx2)',items:nv},{k:'mg',lb:'GAS MASKS',v:gms.length,cc:'var(--gr)',items:gms},{k:'mf',lb:'FIRST AID',v:fa.length,cc:'var(--am)',items:fa},{k:'mb',lb:'BARREL BAGS',v:bb.length,cc:'var(--tx2)',items:bb}];
+  const soldierMap=getSoldierMap(allRecs);
+  function cnt(arr){const m={};arr.forEach(x=>{m[x.nm]=(m[x.nm]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);}
+  let h=`<div style="font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--tx2);margin-bottom:12px;">${Object.keys(soldierMap).length} SOLDIERS · ${allRecs.length} TOTAL ITEMS · ${devices.length} DEVICE${devices.length!==1?'S':''} SCANNED</div>`;
+  h+=`<div style="font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--tx2);margin-bottom:8px;">SCANNED DEVICES</div>`;
+  devices.forEach(d=>{
+    const dt=new Date(d.exportedAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}).toUpperCase();
+    h+=`<div style="background:var(--bg2);border:1px solid var(--b);border-radius:8px;padding:9px 12px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <span style="font-size:13px;font-weight:700;color:var(--bl);">${esc(d.deviceId)}</span>
+        <span style="font-size:11px;color:var(--tx3);margin-left:8px;">${d.records.length} ITEMS · ${dt}</span>
+      </div>
+    </div>`;
+  });
+  h+=`<div style="font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--tx2);margin-bottom:8px;">OVERVIEW — TAP TO EXPAND</div>`;
+  h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;">`;
+  secs.forEach(s=>{
+    const open=mExp===s.k,click=s.items&&s.items.length>0;
+    h+=`<div class="mrow" data-k="${s.k}"><div style="background:var(--bg2);border:1px solid ${open?'var(--b2)':'var(--b)'};border-radius:${open?'8px 8px 0 0':'8px'};padding:11px 12px;display:flex;align-items:center;justify-content:space-between;${click?'cursor:pointer;':''};">
+      <div><div style="font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--tx2);margin-bottom:2px;">${s.lb}</div><div style="font-size:22px;font-weight:700;color:${s.cc};">${s.v}</div></div>
+      ${click?`<svg style="color:var(--tx3);transform:rotate(${open?180:0}deg);transition:transform .2s;" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>`:''}
+    </div>
+    ${open&&click?`<div style="background:var(--bg2);border:1px solid var(--b2);border-top:none;border-radius:0 0 8px 8px;padding:6px 12px 10px;">${cnt(s.items).map(([n,c])=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--b);"><span style="font-size:11px;font-weight:600;color:var(--tx);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:6px;">${esc(n)}</span><span style="font-size:13px;font-weight:700;color:var(--tx2);background:var(--bg3);border-radius:4px;padding:1px 7px;flex-shrink:0;">${c}</span></div>`).join('')}</div>`:''}
+    </div>`;
+  });
+  h+=`</div><div style="font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--tx2);margin-bottom:10px;">ALL SOLDIERS & EQUIPMENT</div>`;
+  Object.keys(soldierMap).sort().forEach(name=>{
+    const s=soldierMap[name];
+    const iss=s.items.filter(x=>x.st==='Issued').length;
+    const mis=s.items.filter(x=>x.st==='Missing').length;
+    const dam=s.items.filter(x=>x.st==='Damaged').length;
+    h+=`<div class="card" style="margin-bottom:8px;"><div class="ch" style="cursor:default;"><div class="av">${esc(s.ini)}</div>
+      <div class="ci2"><div class="cn">${esc(name)}</div>
+      <div class="cs">${s.items.length} ITEMS · ${iss} ISSUED${mis?` · <span style="color:var(--rd);">${mis} MISSING</span>`:''}${dam?` · <span style="color:var(--am);">${dam} DAMAGED</span>`:''}</div></div></div>
+      <div style="border-top:1px solid var(--b);">
+      ${s.items.map(r=>`<div style="display:flex;align-items:center;padding:8px 12px;gap:8px;border-bottom:1px solid var(--b);"><div class="ci ${r.cl}" style="width:28px;height:28px;font-size:14px;">${r.ic}</div>
+        <div style="flex:1;min-width:0;"><div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.nm)}</div>
+        <div style="font-size:10px;color:var(--tx2);">${esc(r.sn)}${r.op?' · 🔭 '+esc(r.op):''}${r.barrel?' · 🎒 BARREL BAG':''}</div></div>
+        <span class="badge ${bc(r.st)}">${r.st.toUpperCase()}</span></div>`).join('')}
+      </div></div>`;
+  });
+  el.innerHTML=h;
+  document.querySelectorAll('.mrow').forEach(el=>{
+    const k=el.dataset.k,sec=secs.find(s=>s.k===k);
+    if(sec&&sec.items&&sec.items.length)el.querySelector('div').onclick=function(){mExp=mExp===k?null:k;drawMaster();};
+  });
+}
+
+// ── button wiring ──
+document.getElementById('btnDelAll').onclick=()=>show('ovDelAll');
+document.getElementById('btnDelCancel').onclick=()=>hide('ovDelAll');
+document.getElementById('btnDelConfirm').onclick=()=>{records=[];nextId=1;saveData();sel=null;srch='';hide('ovDelAll');go();toast('ALL RECORDS DELETED');};
+document.getElementById('btnAdd').onclick=()=>{resetForm();show('ovAdd');};
+document.getElementById('btnAddCancel').onclick=()=>hide('ovAdd');
+document.getElementById('btnAddSave').onclick=saveRecord;
+document.getElementById('btnSync').onclick=showQR;
+document.getElementById('btnSyncCancel').onclick=()=>hide('ovSync');
+document.getElementById('nSoldiers').onclick=()=>setView('soldiers');
+document.getElementById('nReport').onclick=()=>setView('report');
+document.getElementById('nMaster').onclick=()=>{document.getElementById('pwIn').value='';document.getElementById('pwErr').style.display='none';document.getElementById('adminIn').value='';document.getElementById('adminSec').style.display='none';document.getElementById('btnVerify').style.display='block';document.getElementById('btnSavePw').style.display='none';document.getElementById('adminErr').style.display='none';show('ovPw');};
+document.getElementById('btnUnlock').onclick=function(){
+  const v=document.getElementById('pwIn').value.toUpperCase().trim();
+  if(v===getMPw()){document.getElementById('pwErr').style.display='none';document.getElementById('pwIn').value='';hide('ovPw');drawMaster();show('ovMaster');}
+  else{document.getElementById('pwErr').style.display='block';document.getElementById('pwIn').value='';}
+};
+document.getElementById('pwIn').onkeydown=ev=>{if(ev.key==='Enter')document.getElementById('btnUnlock').click();};
+document.getElementById('btnPwCancel').onclick=()=>{hide('ovPw');document.getElementById('pwIn').value='';document.getElementById('pwErr').style.display='none';};
+document.getElementById('btnVerify').onclick=function(){
+  const c=document.getElementById('adminIn').value.trim(),err=document.getElementById('adminErr');
+  if(c===ADMIN_CODE){document.getElementById('adminSec').style.display='flex';document.getElementById('btnVerify').style.display='none';document.getElementById('btnSavePw').style.display='block';err.style.display='none';}
+  else{err.textContent='INCORRECT ADMIN CODE';err.style.display='block';document.getElementById('adminIn').value='';}
+};
+document.getElementById('btnSavePw').onclick=function(){
+  const np=document.getElementById('newPw').value.trim(),cp=document.getElementById('confPw').value.trim(),err=document.getElementById('adminErr');
+  if(!np){err.textContent='ENTER A NEW PASSWORD';err.style.display='block';return;}
+  if(np!==cp){err.textContent='PASSWORDS DO NOT MATCH';err.style.display='block';return;}
+  localStorage.setItem(MPK,np.toUpperCase());
+  ['adminIn','newPw','confPw'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('adminSec').style.display='none';document.getElementById('btnVerify').style.display='block';document.getElementById('btnSavePw').style.display='none';err.style.display='none';
+  toast('PASSWORD UPDATED');
+};
+document.getElementById('btnMasterClose').onclick=()=>hide('ovMaster');
+
+document.getElementById('btnAddToMasterBar').onclick=addMyDataToMaster;
+document.getElementById('btnAddMyData').onclick=addMyDataToMaster;
+document.getElementById('btnShareMaster').onclick=showMasterQR;
+document.getElementById('btnMasterQRClose').onclick=()=>{hide('ovMasterQR');show('ovMaster');};
+document.getElementById('btnClear').onclick=()=>{hide('ovMaster');show('ovClearMaster');};
+document.getElementById('btnClearMasterCancel').onclick=()=>{hide('ovClearMaster');show('ovMaster');};
+document.getElementById('btnClearMasterConfirm').onclick=()=>{localStorage.removeItem(MDK);mExp=null;hide('ovClearMaster');drawMaster();show('ovMaster');toast('MASTER LIST CLEARED');};
+
+// ── NOTIFICATION SYSTEM ──
+const NOTIF_KEY='gearlog_notif';
+
+function loadNotifSettings(){
+  try{return JSON.parse(localStorage.getItem(NOTIF_KEY))||{checkOn:false,checkTime:'06:00',syncOn:false,syncTime:'07:00'};}
+  catch(e){return {checkOn:false,checkTime:'06:00',syncOn:false,syncTime:'07:00'};}
+}
+function saveNotifSettings(s){localStorage.setItem(NOTIF_KEY,JSON.stringify(s));}
+
+function updateToggleUI(id,on){
+  const slider=document.getElementById('slider'+id);
+  if(slider){slider.style.background=on?'var(--gr)':'var(--tx3)';slider.style.left=on?'20px':'2px';slider.style.top='2px';slider.style.width='20px';slider.style.height='20px';slider.style.borderRadius='50%';slider.style.position='absolute';slider.style.transition='left .2s';}
+}
+
+function openNotifSettings(){
+  const s=loadNotifSettings();
+  document.getElementById('toggleCheck').checked=s.checkOn;
+  document.getElementById('toggleSync').checked=s.syncOn;
+  document.getElementById('checkTime').value=s.checkTime||'06:00';
+  document.getElementById('syncTime').value=s.syncTime||'07:00';
+  updateToggleUI('Check',s.checkOn);
+  updateToggleUI('Sync',s.syncOn);
+  document.getElementById('notifPermStatus').style.display='none';
+  hide('ovMaster');
+  show('ovNotif');
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  // Wire toggle visual updates
+  ['Check','Sync'].forEach(function(id){
+    const cb=document.getElementById('toggle'+id);
+    if(cb)cb.onchange=function(){updateToggleUI(id,this.checked);};
+    // init slider span position
+    const sl=document.getElementById('slider'+id);
+    if(sl){sl.style.left='2px';sl.style.top='2px';sl.style.width='20px';sl.style.height='20px';sl.style.borderRadius='50%';sl.style.position='absolute';sl.style.transition='left .2s';}
+  });
+});
+
+async function saveAndScheduleNotifs(){
+  const checkOn=document.getElementById('toggleCheck').checked;
+  const syncOn=document.getElementById('toggleSync').checked;
+  const checkTime=document.getElementById('checkTime').value||'06:00';
+  const syncTime=document.getElementById('syncTime').value||'07:00';
+  const s={checkOn,checkTime,syncOn,syncTime};
+  saveNotifSettings(s);
+
+  if(checkOn||syncOn){
+    if(!('Notification' in window)){
+      document.getElementById('notifPermStatus').textContent='NOTIFICATIONS NOT SUPPORTED ON THIS BROWSER.';
+      document.getElementById('notifPermStatus').style.display='block';
+      return;
+    }
+    let perm=Notification.permission;
+    if(perm==='default') perm=await Notification.requestPermission();
+    if(perm!=='granted'){
+      document.getElementById('notifPermStatus').textContent='PERMISSION DENIED — ENABLE NOTIFICATIONS IN PHONE SETTINGS.';
+      document.getElementById('notifPermStatus').style.display='block';
+      return;
+    }
+  }
+
+  // Schedule using service worker if available
+  if('serviceWorker' in navigator && navigator.serviceWorker.controller){
+    navigator.serviceWorker.controller.postMessage({type:'SCHEDULE_NOTIFS',settings:s});
+  }
+
+  toast('NOTIFICATIONS SAVED');
+  hide('ovNotif');
+  show('ovMaster');
+}
+
+function checkAndFireNotifs(){
+  const s=loadNotifSettings();
+  if(!s.checkOn&&!s.syncOn)return;
+  if(Notification.permission!=='granted')return;
+  const now=new Date();
+  const hhmm=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  const lastFired=localStorage.getItem('gearlog_notif_last')||'';
+  const todayKey=now.toDateString();
+  if(lastFired===todayKey)return; // only fire once per day
+  if(s.checkOn&&hhmm>=s.checkTime){
+    new Notification('GEARLOG — EQUIPMENT CHECK',{body:'TIME TO CHECK AND UPDATE YOUR SOLDIERS\' EQUIPMENT.',icon:'icon-192.svg',badge:'icon-192.svg'});
+  }
+  if(s.syncOn){
+    const md=getMasterData();
+    const did=localStorage.getItem('gearlog_device_id')||'';
+    const inMaster=did&&!!md[did];
+    if(!inMaster&&records.length>0&&hhmm>=s.syncTime){
+      new Notification('GEARLOG — SYNC REMINDER',{body:'YOUR EQUIPMENT DATA HAS NOT BEEN ADDED TO THE MASTER LIST TODAY.',icon:'icon-192.svg',badge:'icon-192.svg'});
+    }
+  }
+  localStorage.setItem('gearlog_notif_last',todayKey);
+}
+
+// Check every minute
+setInterval(checkAndFireNotifs,60000);
+
+loadData();
+checkUrlImport();
+checkAndFireNotifs();
+go();
+document.getElementById('btnNotifSettings').onclick=openNotifSettings;
+document.getElementById('btnSaveNotif').onclick=saveAndScheduleNotifs;
+document.getElementById('btnNotifClose').onclick=()=>{hide('ovNotif');show('ovMaster');};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+</body>
+</html>
